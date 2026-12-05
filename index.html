@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manas College | IT Asset Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <form id="loginForm" class="login-card">
+    <img class="college-logo login-logo" src="logo.webp" alt="Manas College of Science Technology and Management logo"><p class="eyebrow">MANAS COLLEGE OF SCIENCE TECHNOLOGY & MANAGEMENT</p>
+    <h1>IT Asset Management</h1><p class="muted">Sign in to manage college equipment</p>
+    <label>Username<input id="loginUser" autocomplete="username" required value="admin"></label>
+    <label>Password<input id="loginPass" type="password" autocomplete="current-password" required placeholder="Enter password"></label>
+    <button class="primary full" type="submit">Sign in</button><p id="loginError" class="error"></p>
+    <small>First login: admin / Manas@123</small>
+  </form>
+</div>
+<div id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="side-brand"><img class="college-logo sidebar-logo" src="logo.webp" alt="Manas College logo"><div><b>Manas College</b><small>IT Management</small></div></div>
+    <nav>
+      <button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav" data-page="assets">▣ <span>Asset Inventory</span></button>
+      <button class="nav" data-page="repairs">⚒ <span>Repair Register</span></button>
+      <button class="nav" data-page="usage">♙ <span>Student Usage</span></button>
+      <button class="nav" data-page="reports">▤ <span>Reports & Backup</span></button>
+      <button class="nav" data-page="settings">⚙ <span>Admin Settings</span></button>
+    </nav>
+    <div class="side-bottom"><span class="status-dot"></span> Local database active<br><small>Data stays in this browser</small></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow">MANAS COLLEGE OF SCIENCE TECHNOLOGY & MANAGEMENT / IT DEPARTMENT</p><h2 id="pageTitle">Dashboard</h2></div><div class="top-actions"><span id="today"></span><button class="avatar" id="logoutBtn" title="Logout">A</button></div></header>
+    <section id="dashboardPage" class="page">
+      <div class="welcome"><div><h2>Equipment overview</h2><p>Track computers, cameras, repairs, warranties and student usage.</p></div><button class="primary" onclick="openAssetModal()">＋ Add new asset</button></div>
+      <div class="stats">
+        <div class="stat"><span>Total assets</span><strong id="totalAssets">0</strong><small>All registered equipment</small></div>
+        <div class="stat green"><span>Working</span><strong id="workingAssets">0</strong><small>Ready for use</small></div>
+        <div class="stat red"><span>Non-working</span><strong id="brokenAssets">0</strong><small>Needs attention</small></div>
+        <div class="stat amber"><span>Under repair</span><strong id="repairAssets">0</strong><small>Currently sent / repairing</small></div>
+      </div>
+      <div class="stats secondary-stats">
+        <div class="stat"><span>Computers</span><strong id="computerCount">0</strong><small>Desktop / laptop / CPU</small></div>
+        <div class="stat"><span>Cameras</span><strong id="cameraCount">0</strong><small>CCTV / IP cameras</small></div>
+        <div class="stat"><span>Warranty expiring</span><strong id="warrantyCount">0</strong><small>Within next 30 days</small></div>
+        <div class="stat"><span>Students recorded</span><strong id="studentCount">0</strong><small>Unique student IDs / names</small></div>
+      </div>
+      <div class="panel-grid"><div class="panel"><div class="panel-head"><h3>Equipment by category</h3></div><div id="categorySummary" class="category-list"></div></div>
+      <div class="panel"><div class="panel-head"><h3>Recent activity</h3></div><div id="recentActivity" class="activity-list"></div></div></div>
+      <div class="panel"><div class="panel-head"><h3>Warranty & maintenance alerts</h3><button class="text-btn" onclick="showPage('assets')">View inventory →</button></div><div id="alerts" class="alert-list"></div></div>
+    </section>
+    <section id="assetsPage" class="page hidden">
+      <div class="toolbar"><div><h3>Asset inventory</h3><p class="muted">All computers, CPUs, cameras and other IT equipment</p></div><button class="primary" onclick="openAssetModal()">＋ Add asset</button></div>
+      <div class="filters"><input id="assetSearch" placeholder="Search name, asset ID, serial no..." oninput="renderAssets()"><select id="typeFilter" onchange="renderAssets()"><option value="">All categories</option><option>Computer</option><option>CPU</option><option>Monitor</option><option>Camera</option><option>Printer</option><option>UPS</option><option>Networking</option><option>Other</option></select><select id="statusFilter" onchange="renderAssets()"><option value="">All statuses</option><option>Working</option><option>Non-working</option><option>Under repair</option><option>Retired</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Asset</th><th>Category</th><th>Location</th><th>Purchase date</th><th>Warranty expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="assetRows"></tbody></table><div id="assetEmpty" class="empty hidden">No assets found. Add your first asset.</div></div>
+    </section>
+    <section id="repairsPage" class="page hidden">
+      <div class="toolbar"><div><h3>Repair register</h3><p class="muted">Record service visits, expenses and return dates</p></div><button class="primary" onclick="openRepairModal()">＋ Record repair</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Asset</th><th>Problem</th><th>Sent date</th><th>Service centre</th><th>Cost</th><th>Return date</th><th>Status</th><th>Action</th></tr></thead><tbody id="repairRows"></tbody></table><div id="repairEmpty" class="empty hidden">No repair records yet.</div></div>
+    </section>
+    <section id="usagePage" class="page hidden">
+      <div class="toolbar"><div><h3>Student usage register</h3><p class="muted">Record who used which computer and when</p></div><button class="primary" onclick="openUsageModal()">＋ Log usage</button></div>
+      <div class="stats"><div class="stat"><span>Total usage entries</span><strong id="usageTotal">0</strong></div><div class="stat"><span>Unique students</span><strong id="usageStudents">0</strong></div><div class="stat"><span>Assets used</span><strong id="usageAssets">0</strong></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Student</th><th>Student ID</th><th>Asset</th><th>Date</th><th>Duration</th><th>Purpose / Lab</th><th>Action</th></tr></thead><tbody id="usageRows"></tbody></table><div id="usageEmpty" class="empty hidden">No student usage recorded.</div></div>
+    </section>
+    <section id="reportsPage" class="page hidden">
+      <div class="toolbar"><div><h3>Reports & backup</h3><p class="muted">Export your records or restore a previous backup</p></div></div>
+      <div class="report-grid"><div class="panel"><h3>Download reports</h3><p class="muted">Export inventory, repairs and student usage as CSV files.</p><div class="report-actions"><button class="primary" onclick="printReport('assets')">Print asset report</button><button class="secondary" onclick="exportCSV('assets')">Export asset CSV</button></div>
+      <div class="report-actions"><button class="primary" onclick="printReport('repairs')">Print repair report</button><button class="secondary" onclick="exportCSV('repairs')">Export repair CSV</button></div>
+      <div class="report-actions"><button class="primary" onclick="printReport('usage')">Print student usage</button><button class="secondary" onclick="exportCSV('usage')">Export usage CSV</button></div>
+      <div class="report-actions"><button class="secondary" onclick="printReport('summary')">Print overall summary</button></div>
+      <label class="file-label">Import assets from CSV<input type="file" id="assetImportFile" accept=".csv,text/csv" onchange="importAssetsCSV(event)"></label>
+      <small class="muted">Use the Asset report CSV format. Existing Asset IDs will be updated; new IDs will be added.</small></div>
+      <div class="panel"><h3>Full backup & import</h3><p class="muted">Export or import all assets, repairs, student usage and admin settings together.</p><button class="primary" onclick="backupData()">Export full backup (JSON)</button><label class="file-label">Import full backup (JSON)<input type="file" id="restoreFile" accept=".json,application/json" onchange="restoreData(event)"></label><small class="muted">Importing a full backup replaces current records. Export a backup first.</small></div></div>
+      <div class="panel"><h3>Database information</h3><div class="info-grid"><div><small>Storage</small><b>Browser localStorage</b></div><div><small>College</small><b>Manas College</b></div><div><small>Hosting</small><b>GitHub Pages compatible</b></div><div><small>Internet</small><b>Not required after loading</b></div></div></div>
+    </section>
+    <section id="settingsPage" class="page hidden">
+      <div class="panel settings-panel"><h3>Admin account</h3><p class="muted">Change the default login password.</p><form id="passwordForm" class="settings-form"><label>Current password<input id="currentPassword" type="password" required></label><label>New password<input id="newPassword" type="password" minlength="8" required></label><label>Confirm new password<input id="confirmPassword" type="password" minlength="8" required></label><button class="primary">Update password</button></form><p id="passwordMessage"></p></div>
+      <div class="panel"><h3>Important storage note</h3><p>Records are stored only in this browser on this device. Use the full backup regularly. Clearing browser data may permanently remove records unless you have a backup. This GitHub Pages version uses a browser-side admin login; it is suitable for a single trusted device, not secure multi-user access.</p></div>
+    </section>
+  </main>
+</div>
+<div id="modalHost"></div><div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
